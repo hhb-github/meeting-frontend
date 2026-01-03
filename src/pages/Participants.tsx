@@ -22,7 +22,9 @@ import {
   TeamOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
-  ExclamationCircleOutlined
+  ExclamationCircleOutlined,
+  MailOutlined,
+  PhoneOutlined
 } from '@ant-design/icons'
 import { useQuery } from 'react-query'
 import api from '../services/api'
@@ -95,7 +97,7 @@ const Participants: React.FC = () => {
   }
 
   // 获取所有部门用于筛选
-  const departments = Array.from(new Set(participantsData.map((p: Participant) => p.department).filter(Boolean)))
+  const departments = Array.from(new Set(participantsData.map((p: Participant) => p.department).filter(Boolean))) as string[]
 
   // 过滤参会人员
   const filteredParticipants = participantsData.filter((participant: Participant) => {
