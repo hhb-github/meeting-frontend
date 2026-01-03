@@ -23,11 +23,20 @@ FROM nginx:alpine
 # 复制构建产物到nginx
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# 复制nginx配置
+# 复制nginx配置（生产环境）
 COPY nginx.conf /etc/nginx/nginx.conf
+
+# 创建启动脚本以支持不同的后端配置
+RUN echo '#!/bin/sh' > /docker-entrypoint.sh && \
+    echo 'sed -i "s/backend:8080/${BACKEND_HOST:-backend:8080}/g" /etc/nginx/nginx.conf' >> /docker-entrypoint.sh && \
+    echo 'nginx -g "daemon off;"' >> /docker-entrypoint.sh && \
+    chmod +x /docker-entrypoint.sh
+
+# 设置环境变量（可在docker-compose中覆盖）
+ENV BACKEND_HOST=backend:8080
 
 # 暴露端口
 EXPOSE 80
 
-# 启动nginx
-CMD ["nginx", "-g", "daemon off;"]
+# 启动脚本
+CMD ["/docker-entrypoint.sh"]
